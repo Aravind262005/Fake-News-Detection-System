@@ -47,7 +47,6 @@ Fake-News-Classification/
 │
 ├── README.md
 └── requirements.txt
-
 📊 Model Performance
 
 High accuracy on test dataset
