@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Fake News Detection</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    >
+  </head>
+  <body>
+    <div class="page-wrapper">
+      <header class="app-header">
+        <div class="brand">Fake News Detector</div>
+        <div class="tagline">Evaluate the credibility of online news articles.</div>
+      </header>
+
+      <main class="main">
+        <section class="card">
+          <div class="card-header">
+            <h1 class="card-title">Analyze News Content</h1>
+            <p class="subtitle">
+              Paste any article or paragraph and our machine learning model will estimate whether it is more likely to be
+              <span class="highlight">Fake</span> or <span class="highlight">Real</span>.
+            </p>
+          </div>
+
+          <div class="card-body">
+            <section class="section section-input">
+              <h2 class="section-title">News input</h2>
+              <p class="section-description">
+                Provide as much context as possible for a more reliable prediction.
+              </p>
+
+              <form
+                id="prediction-form"
+                class="form"
+                method="POST"
+                action="{{ url_for('predict') }}"
+              >
+                <label for="news_text" class="field-label">
+                  News article text
+                </label>
+                <textarea
+                  id="news_text"
+                  name="news_text"
+                  class="field-textarea"
+                  placeholder="Paste or type the full news article or paragraph here..."
+                  required
+                >{{ original_text or '' }}</textarea>
+
+                <div class="form-footer">
+                  <small class="helper-text">
+                    Your text is only used to generate this prediction and is not stored.
+                  </small>
+                  <button id="submit-btn" type="submit" class="btn-primary">
+                    <span class="btn-label">Predict</span>
+                  </button>
+                </div>
+              </form>
+
+              {% if error %}
+                <div class="alert alert-error">
+                  {{ error }}
+                </div>
+              {% endif %}
+            </section>
+
+            {% if prediction %}
+              <section class="section section-result">
+                <h2 class="section-title">Prediction</h2>
+                <p class="section-description">
+                  This is an automated estimate and should be treated as one signal among many.
+                </p>
+
+                <div class="result-card">
+                  <div class="result-main">
+                    <div class="result-badge result-badge-{{ prediction|lower }}">
+                      {{ prediction }}
+                    </div>
+                    <div class="result-confidence">
+                      <span class="label">Confidence</span>
+                      <span class="value">{{ confidence }}%</span>
+                    </div>
+                  </div>
+
+                  {% if important_words and original_text %}
+                    <div class="highlight-block">
+                      <div class="highlight-label">
+                        Highlighted words influenced the prediction
+                      </div>
+                      <div
+                        id="highlighted-text"
+                        class="highlighted-text"
+                        data-original="{{ original_text|e }}"
+                        data-important-words='{{ important_words|tojson|safe }}'
+                      ></div>
+                    </div>
+                  {% endif %}
+                </div>
+              </section>
+            {% endif %}
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        Built with Flask &amp; scikit-learn · Fake News Detection Demo
+      </footer>
+    </div>
+
+    <!-- Loading overlay -->
+    <div id="loading-overlay" class="loading-overlay" aria-hidden="true">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Analyzing article...</div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  </body>
+  </html>
+
+
